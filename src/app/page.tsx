@@ -7,7 +7,7 @@ import {
   deleteMovie,
   getMovies,
 } from "@/actions/movie-actions";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 interface Movie {
@@ -17,10 +17,11 @@ interface Movie {
   receivedAnOscar: boolean;
 }
 
-const Form = () => {
+const Form = ({ onMovieAdded }: { onMovieAdded: () => void }) => {
   const searchParams = useSearchParams();
   const editParam = searchParams.get("edit");
   const [movie, setMovie] = useState<Movie | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     const fetchMovie = async () => {
@@ -37,10 +38,17 @@ const Form = () => {
     }
   }, []);
 
-  const functionAction = movie?.id ? updateMovie : addMovie;
+  const handleSubmit = async (formData: FormData) => {
+    const functionAction = movie?.id ? updateMovie : addMovie;
+    await functionAction(formData);
+
+    onMovieAdded();
+    setMovie(null);
+    router.push("/");
+  };
 
   return (
-    <form action={functionAction}>
+    <form action={handleSubmit}>
       {movie?.id && <input type="hidden" name="id" value={movie.id} />}
       <input
         className="border p-2"
@@ -74,22 +82,17 @@ const Form = () => {
   );
 };
 
-const Card = () => {
-
-  const [movies, setMovies] = useState<Movie[]>([]);
-
-  useEffect(() => {
-    const fetchMovies = async () => {
-      try {
-        const data = await getMovies();
-        setMovies(data);
-      } catch (err) {
-        console.error("failed to fetch movies", err);
-      }
-    };
-
-    fetchMovies();
-  }, []);
+const Card = ({
+  movies,
+  onMovieDeleted,
+}: {
+  movies: Movie[];
+  onMovieDeleted: () => void;
+}) => {
+  const handleDelete = async (formData: FormData) => {
+    await deleteMovie(formData);
+    onMovieDeleted();
+  };
 
   return (
     <div>
@@ -104,7 +107,7 @@ const Card = () => {
           </p>
 
           <div className="flex gap-2">
-            <form action={deleteMovie}>
+            <form action={handleDelete}>
               <input type="hidden" name="id" value={movie?.id} />
               <button type="submit" className="border p-2">
                 Delete
@@ -122,10 +125,25 @@ const Card = () => {
 };
 
 const Home = () => {
+  const [movies, setMovies] = useState<Movie[]>([]);
+
+  const fetchMovies = async () => {
+    try {
+      const data = await getMovies();
+      setMovies(data);
+    } catch (err) {
+      console.error("Failed to fetch movies", err);
+    }
+  };
+
+  useEffect(() => {
+    fetchMovies();
+  }, []);
+
   return (
     <div className="flex flex-col gap-4 h-screen items-center justify-center">
-      <Form />
-      <Card />
+      <Form onMovieAdded={fetchMovies} />
+      <Card movies={movies} onMovieDeleted={fetchMovies} />
     </div>
   );
 };

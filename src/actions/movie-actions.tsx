@@ -2,6 +2,7 @@
 
 import { prisma } from "@/libs/prisma";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 export const addMovie = async (formData: FormData) => {
 
@@ -16,6 +17,7 @@ export const addMovie = async (formData: FormData) => {
       receivedAnOscar,
     },
   });
+  revalidatePath("/");
 };
 
 export const deleteMovie = async (formData: FormData) => {
@@ -48,6 +50,8 @@ export const updateMovie = async (formData: FormData) => {
       receivedAnOscar,
     },
   });
+
+  redirect("/");
 };
 
 export const getMovie = async (id: string) => {
