@@ -54,13 +54,13 @@ export const updateMovie = async (formData: FormData) => {
   redirect("/");
 };
 
-export const getMovie = async (id: string) => {
-  return await prisma.movie.findFirst({
-    where: {
-      id: Number(id),
-    },
-  });
-};
+// export const getMovie = async (id: number) => {
+//   return await prisma.movie.findFirst({
+//     where: {
+//       id: Number(id),
+//     },
+//   });
+// };
 
 export const getMovies = async () => await prisma.movie.findMany();
 
