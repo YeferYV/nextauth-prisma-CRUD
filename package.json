@@ -1,5 +1,5 @@
 {
-  "name": "nextjs-prima-notes-auth",
+  "name": "nextauth-prisma-CRUD",
   "version": "0.1.0",
   "private": true,
   "scripts": {

@@ -2,50 +2,77 @@
 
 import { addMovie, updateMovie } from "@/actions/movie-actions";
 import { useMovie } from "@/context/MovieContext";
+import { useEffect, useState } from "react";
 
 const Form = () => {
-  const { selectedMovie: movie, setSelectedMovie } = useMovie();
+  const { selectedMovie, setSelectedMovie } = useMovie();
+  const [title, setTitle] = useState("");
+  const [releaseDate, setReleaseDate] = useState(1);
+  const [receivedAnOscar, setReceivedAnOscar] = useState(false);
 
-  // const functionAction = movie?.id ? updateMovie : addMovie;
-  const functionAction = (formData: FormData) => {
-    if (movie?.id) {
-      updateMovie(formData);
+  useEffect(() => {
+    if (selectedMovie) {
+      setTitle(selectedMovie.title);
+      setReleaseDate(selectedMovie.releaseDate);
+      setReceivedAnOscar(selectedMovie.receivedAnOscar);
+    }
+  }, [selectedMovie]);
+
+  const handleSubmit = async () => {
+    if (selectedMovie) {
+      await updateMovie(selectedMovie.id, {
+        title,
+        releaseDate,
+        receivedAnOscar,
+      });
       setSelectedMovie(null);
     } else {
-      addMovie(formData);
+      await addMovie({ title, releaseDate, receivedAnOscar });
     }
+
+    setTitle("");
+    setReleaseDate(1);
+    setReceivedAnOscar(false);
   };
 
   return (
-    <form action={functionAction}>
-      {movie?.id && <input type="hidden" name="id" value={movie.id} />}
+    <form onSubmit={handleSubmit}>
       <input
         className="border p-2"
         type="text"
-        name="title"
-        defaultValue={movie?.title || ""}
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
       />
       <input
         className="border p-2"
         type="number"
-        name="releaseDate"
-        defaultValue={movie?.releaseDate || ""}
+        value={releaseDate}
+        onChange={(e) => setReleaseDate(parseInt(e.target.value))}
       />
       <input
         className="border p-2"
         type="checkbox"
-        name="receivedAnOscar"
-        defaultChecked={movie?.receivedAnOscar || false}
+        value={receivedAnOscar ? "true" : "false"}
+        onChange={(e) => setReceivedAnOscar(e.target.checked)}
       />
 
       <button className="border p-2" type="submit">
-        {movie?.id ? "Update Movie" : "Add Movie"}
+        {selectedMovie ? "Update Movie" : "Add Movie"}
       </button>
 
-      {movie?.id && (
-        <a href="/" className="border p-2">
+      {selectedMovie && (
+        <button
+          className="border p-2"
+          type="button"
+          onClick={() => {
+            setSelectedMovie(null);
+            setTitle("");
+            setReleaseDate(1);
+            setReceivedAnOscar(false);
+          }}
+        >
           Cancel
-        </a>
+        </button>
       )}
     </form>
   );

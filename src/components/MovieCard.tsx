@@ -25,12 +25,14 @@ const Card = ({ movies }: { movies: Movie[] }) => {
           </p>
 
           <div className="flex gap-2">
-            <form action={deleteMovie}>
-              <input type="hidden" name="id" value={movie?.id} />
-              <button type="submit" className="border p-2">
-                Delete
-              </button>
-            </form>
+            <button
+              className="border p-2"
+              onClick={async () => {
+                await deleteMovie(movie.id);
+              }}
+            >
+              Delete
+            </button>
 
             <button
               className="border p-2"

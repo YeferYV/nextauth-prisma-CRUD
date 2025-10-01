@@ -4,11 +4,15 @@ import { prisma } from "@/libs/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-export const addMovie = async (formData: FormData) => {
+interface Movie {
+  id?: number;
+  title: string;
+  releaseDate: number;
+  receivedAnOscar: boolean;
+}
 
-  const title = String(formData.get("title"));
-  const releaseDate = Number(formData.get("releaseDate"));
-  const receivedAnOscar = Boolean(formData.get("receivedAnOscar"));
+export const addMovie = async (movie: Movie) => {
+  const { title, releaseDate, receivedAnOscar } = movie;
 
   await prisma.movie.create({
     data: {
@@ -20,10 +24,7 @@ export const addMovie = async (formData: FormData) => {
   revalidatePath("/");
 };
 
-export const deleteMovie = async (formData: FormData) => {
-
-  const id = Number(formData.get("id"));
-
+export const deleteMovie = async (id: number) => {
   await prisma.movie.delete({
     where: {
       id,
@@ -33,12 +34,8 @@ export const deleteMovie = async (formData: FormData) => {
   revalidatePath("/");
 };
 
-export const updateMovie = async (formData: FormData) => {
-
-  const id = Number(formData.get("id"));
-  const title = String(formData.get("title"));
-  const releaseDate = Number(formData.get("releaseDate"));
-  const receivedAnOscar = Boolean(formData.get("receivedAnOscar"));
+export const updateMovie = async (id: number, movie: Movie) => {
+  const { title, releaseDate, receivedAnOscar } = movie;
 
   await prisma.movie.update({
     where: {
@@ -54,13 +51,4 @@ export const updateMovie = async (formData: FormData) => {
   redirect("/");
 };
 
-// export const getMovie = async (id: number) => {
-//   return await prisma.movie.findFirst({
-//     where: {
-//       id: Number(id),
-//     },
-//   });
-// };
-
 export const getMovies = async () => await prisma.movie.findMany();
-
